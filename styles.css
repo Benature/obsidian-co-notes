@@ -1342,3 +1342,23 @@
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
+
+/* ── Nested vault import & reference views ─────────────────────────────── */
+
+.co-notes-nested-vault-actions {
+	display: flex;
+	gap: 6px;
+	flex: 0 0 auto;
+}
+
+.co-notes-settings-reference-badge {
+	display: inline-block;
+	padding: 4px 10px;
+	margin-bottom: 8px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 999px;
+	background: var(--background-primary);
+	font-family: var(--font-monospace);
+	font-size: 12px;
+	color: var(--text-muted);
+}

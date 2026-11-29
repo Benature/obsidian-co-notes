@@ -77,6 +77,8 @@ type TranslationKey =
 	| 'settings.save'
 	| 'calendar.defaultTitle'
 	| 'calendar.configMissing'
+	| 'calendar.loading'
+	| 'calendar.referenceMissing'
 	| 'calendar.today'
 	| 'calendar.missingNoteSuffix'
 	| 'calendar.createNoteFailed'
@@ -97,9 +99,13 @@ type TranslationKey =
 	| 'settings.importFromVault.title'
 	| 'settings.importFromVault.loading'
 	| 'settings.importFromVault.empty'
-	| 'settings.importFromVault.add'
+	| 'settings.importFromVault.link'
+	| 'settings.importFromVault.copy'
 	| 'settings.importFromVault.added'
-	| 'settings.importFromVault.success';
+	| 'settings.importFromVault.success'
+	| 'settings.reference.badge'
+	| 'settings.reference.unlink'
+	| 'settings.reference.unlinkSuccess';
 
 const translations: Record<ResolvedLanguage, Record<TranslationKey, string>> = {
 	'zh-CN': {
@@ -179,6 +185,8 @@ const translations: Record<ResolvedLanguage, Record<TranslationKey, string>> = {
 		'settings.save': '保存',
 		'calendar.defaultTitle': '日历',
 		'calendar.configMissing': '未找到日历配置，请在插件设置中检查。',
+		'calendar.loading': '加载中…',
+		'calendar.referenceMissing': '引用配置不可用，请检查嵌套 vault 中的 Co Notes 配置。',
 		'calendar.today': '今天',
 		'calendar.missingNoteSuffix': '（未创建）',
 		'calendar.createNoteFailed': '创建笔记失败：{{path}}',
@@ -199,9 +207,13 @@ const translations: Record<ResolvedLanguage, Record<TranslationKey, string>> = {
 		'settings.importFromVault.title': '从嵌套 vault 导入视图',
 		'settings.importFromVault.loading': '正在扫描嵌套 vault…',
 		'settings.importFromVault.empty': '未找到包含 Co Notes 配置的嵌套 vault。',
-		'settings.importFromVault.add': '添加',
+		'settings.importFromVault.link': '引用',
+		'settings.importFromVault.copy': '复制',
 		'settings.importFromVault.added': '已添加',
 		'settings.importFromVault.success': '已添加视图「{{name}}」。',
+		'settings.reference.badge': '引用自 {{path}}',
+		'settings.reference.unlink': '解除引用',
+		'settings.reference.unlinkSuccess': '已解除引用。',
 	},
 	en: {
 		'main.ribbonTooltip': 'Co Notes calendar',
@@ -283,6 +295,8 @@ const translations: Record<ResolvedLanguage, Record<TranslationKey, string>> = {
 		'settings.save': 'Save',
 		'calendar.defaultTitle': 'Calendar',
 		'calendar.configMissing': 'Calendar config not found. Check the plugin settings.',
+		'calendar.loading': 'Loading…',
+		'calendar.referenceMissing': 'Linked config is unavailable. Check the Co Notes settings in the nested vault.',
 		'calendar.today': 'Today',
 		'calendar.missingNoteSuffix': ' (missing)',
 		'calendar.createNoteFailed': 'Failed to create note: {{path}}',
@@ -303,9 +317,13 @@ const translations: Record<ResolvedLanguage, Record<TranslationKey, string>> = {
 		'settings.importFromVault.title': 'Import views from nested vault',
 		'settings.importFromVault.loading': 'Scanning nested vaults…',
 		'settings.importFromVault.empty': 'No nested vaults with a Co Notes config were found.',
-		'settings.importFromVault.add': 'Add',
+		'settings.importFromVault.link': 'Link',
+		'settings.importFromVault.copy': 'Copy',
 		'settings.importFromVault.added': 'Added',
 		'settings.importFromVault.success': 'Added view "{{name}}".',
+		'settings.reference.badge': 'Linked to {{path}}',
+		'settings.reference.unlink': 'Unlink',
+		'settings.reference.unlinkSuccess': 'Unlinked.',
 	},
 };
 

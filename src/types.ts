@@ -31,6 +31,16 @@ export interface CalendarViewConfig {
 	monthlySources?: NoteSource[];
 	sourceIndicatorHeight?: number;
 	dayCellMinHeight?: number;
+	/** When set, mirror a view from a nested vault instead of storing sources locally. */
+	reference?: CalendarViewReference;
+}
+
+/** A live link to a calendar view stored in a nested vault's Co Notes settings. */
+export interface CalendarViewReference {
+	/** Vault-relative path to the nested vault root, e.g. "Projects/SubVault". */
+	vaultPath: string;
+	/** The id of the source view inside the nested vault's Co Notes settings. */
+	sourceViewId: string;
 }
 
 export interface CoNotesSettings {

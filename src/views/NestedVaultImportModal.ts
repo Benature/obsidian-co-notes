@@ -2,9 +2,11 @@ import { App, Modal, Notice } from 'obsidian';
 import type CoNotesPlugin from '../main';
 import type { CalendarViewConfig } from '../types';
 import {
+	createReferenceView,
 	findNestedVaults,
 	getPluginFolderName,
-	loadNestedVaultViews,
+	importCalendarView,
+	loadNestedVaultSourceViews,
 	type NestedVault,
 } from '../utils/nestedVaults';
 
@@ -50,15 +52,13 @@ export class NestedVaultImportModal extends Modal {
 
 	private async loadEntries(): Promise<ImportEntry[]> {
 		const adapter = this.app.vault.adapter;
-		// `manifest.dir` is the full vault path (e.g. ".obsidian/plugins/co-notes");
-		// the nested vault's data.json lives at "<vault>/.obsidian/plugins/<folder>/data.json".
 		const pluginDir = getPluginFolderName(this.plugin.manifest);
 		const vaults = await findNestedVaults(adapter, pluginDir, this.app.vault.configDir);
 
 		const entries: ImportEntry[] = [];
 		for (const vault of vaults) {
 			try {
-				const views = await loadNestedVaultViews(adapter, vault);
+				const views = await loadNestedVaultSourceViews(adapter, vault);
 				if (views.length > 0) {
 					entries.push({ vault, views });
 				}
@@ -95,13 +95,24 @@ export class NestedVaultImportModal extends Modal {
 					text: view.name,
 					cls: 'co-notes-nested-vault-view-name',
 				});
-				const addBtn = row.createEl('button', {
-					text: this.plugin.t('settings.importFromVault.add'),
-					cls: 'co-notes-btn',
+
+				const actions = row.createDiv('co-notes-nested-vault-actions');
+				const linkBtn = actions.createEl('button', {
+					text: this.plugin.t('settings.importFromVault.link'),
+					cls: 'co-notes-btn co-notes-btn-cta',
 					attr: { type: 'button' },
 				});
-				addBtn.addEventListener('click', () => {
-					void this.addView(view, addBtn);
+				linkBtn.addEventListener('click', () => {
+					void this.addView(createReferenceView(entry.vault.path, view), linkBtn);
+				});
+
+				const copyBtn = actions.createEl('button', {
+					text: this.plugin.t('settings.importFromVault.copy'),
+					cls: 'co-notes-btn co-notes-btn-secondary',
+					attr: { type: 'button' },
+				});
+				copyBtn.addEventListener('click', () => {
+					void this.addView(importCalendarView(entry.vault.path, view), copyBtn);
 				});
 			}
 		}

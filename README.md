@@ -90,7 +90,12 @@ When holidays are enabled, Co Notes fetches and caches them by year. China uses 
 
 ## Nested vaults
 
-When a folder inside the current vault is itself an Obsidian vault (it has its own config directory), you can import its calendar views without retyping them. Open **Settings -> Community plugins -> Co Notes** and choose **Import from nested vault**. Co Notes scans the vault for nested vaults, lists the views found in their Co Notes settings, and copies them into the current vault with paths automatically rewritten to point into the nested vault.
+When a folder inside the current vault is itself an Obsidian vault (it has its own config directory), you can import its calendar views without retyping them. Open **Settings -> Community plugins -> Co Notes** and choose **Import from nested vault**. Co Notes scans the vault for nested vaults and lists the views found in their Co Notes settings. Each view offers two import modes:
+
+- **Link** (the first option): keeps a live reference to the nested vault's view. Sources are resolved on the fly, so changes you make in the nested vault show up here automatically, with paths rewritten to point into the nested vault.
+- **Copy**: takes a one-time snapshot into the current vault. The two vaults stay independent afterwards.
+
+A linked view can be converted back into an independent copy at any time with **Unlink** in its settings card.
 
 ## Commands
 Co Notes registers one command per calendar view:

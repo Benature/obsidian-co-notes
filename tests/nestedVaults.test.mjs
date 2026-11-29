@@ -9,7 +9,10 @@ import { build } from 'esbuild';
 let tempDir;
 let findNestedVaults;
 let loadNestedVaultViews;
+let loadNestedVaultSourceViews;
 let importCalendarView;
+let prefixCalendarView;
+let createReferenceView;
 let prefixPath;
 let getPluginFolderName;
 
@@ -28,7 +31,10 @@ before(async () => {
 	({
 		findNestedVaults,
 		loadNestedVaultViews,
+		loadNestedVaultSourceViews,
 		importCalendarView,
+		prefixCalendarView,
+		createReferenceView,
 		prefixPath,
 		getPluginFolderName,
 	} = await import(pathToFileURL(outfile).href));
@@ -192,4 +198,39 @@ test('importCalendarView assigns a fresh id and keeps categories intact', () => 
 	assert.equal(imported.categories[0].id, 'category-1');
 	assert.equal(imported.sources[0].categoryId, 'category-1');
 	assert.equal(imported.sources[0].color, '#4a9eff');
+});
+
+test('prefixCalendarView rewrites paths but keeps id and name', () => {
+	const view = fakeView();
+	const prefixed = prefixCalendarView('SubVault', view);
+
+	assert.equal(prefixed.id, view.id);
+	assert.equal(prefixed.name, view.name);
+	assert.equal(prefixed.sources[0].pathTemplate, 'SubVault/daily/{YYYY-MM-DD}');
+});
+
+test('loadNestedVaultSourceViews returns raw (unprefixed) views', async () => {
+	const adapter = new FakeAdapter(
+		{ '': { folders: ['SubVault'], files: [] }, SubVault: { folders: ['.obsidian'], files: [] }, 'SubVault/.obsidian': { folders: [], files: [] } },
+		{
+			'SubVault/.obsidian/plugins/co-notes/data.json': validSettings([fakeView()]),
+		},
+	);
+
+	const [vault] = await findNestedVaults(adapter, 'co-notes', '.obsidian');
+	const views = await loadNestedVaultSourceViews(adapter, vault);
+
+	assert.equal(views.length, 1);
+	assert.equal(views[0].id, 'view-1');
+	assert.equal(views[0].sources[0].pathTemplate, 'daily/{YYYY-MM-DD}');
+});
+
+test('createReferenceView builds a live link with no local sources', () => {
+	const view = fakeView();
+	const linked = createReferenceView('SubVault', view);
+
+	assert.deepEqual(linked.reference, { vaultPath: 'SubVault', sourceViewId: 'view-1' });
+	assert.equal(linked.name, 'Diary');
+	assert.deepEqual(linked.sources, []);
+	assert.notEqual(linked.id, view.id);
 });

@@ -10,6 +10,8 @@ import {
 	getFilePath,
 } from './utils/dateUtils';
 import { HolidayService, isHolidayCountry } from './utils/holidays';
+import { getPluginFolderName } from './utils/nestedVaults';
+import { ReferenceService } from './utils/references';
 import { normalizeSourceCategories } from './utils/sourceCategories';
 import {
 	DEFAULT_DAY_CELL_MIN_HEIGHT,
@@ -21,6 +23,7 @@ import {
 export default class CoNotesPlugin extends Plugin {
 	settings: CoNotesSettings;
 	holidays: HolidayService;
+	references: ReferenceService;
 	lastActiveFilePath: string | null = null;
 
 	async onload(): Promise<void> {
@@ -29,6 +32,12 @@ export default class CoNotesPlugin extends Plugin {
 			() => this.settings.holidayCountry,
 			() => this.refreshAllCalendarViews(),
 		);
+		this.references = new ReferenceService(
+			this.app.vault.adapter,
+			getPluginFolderName(this.manifest),
+			this.app.vault.configDir,
+		);
+		this.startReferencePolling();
 
 		this.lastActiveFilePath = this.app.workspace.getActiveFile()?.path ?? null;
 
@@ -152,12 +161,16 @@ export default class CoNotesPlugin extends Plugin {
 
 		// Match the active note against sources of the same period.
 		for (const config of this.settings.calendarViews) {
+			const resolved = await this.resolveConfig(config);
+			if (!resolved) {
+				continue;
+			}
 			const sources =
 				period === 'day'
-					? config.sources
+					? resolved.sources
 					: period === 'week'
-						? (config.weeklySources ?? [])
-						: (config.monthlySources ?? []);
+						? (resolved.weeklySources ?? [])
+						: (resolved.monthlySources ?? []);
 			for (const source of sources) {
 				if (getFilePath(source.pathTemplate, date) !== activeFilePath) {
 					continue;
@@ -235,8 +248,41 @@ export default class CoNotesPlugin extends Plugin {
 	}
 
 	async saveSettings(): Promise<void> {
+		this.references.invalidate();
 		await this.saveData(this.settings);
 		this.refreshAllCalendarViews();
+	}
+
+	async resolveConfig(config: CalendarViewConfig): Promise<CalendarViewConfig | null> {
+		return this.references.resolve(config);
+	}
+
+	invalidateReferences(viewId?: string): void {
+		this.references.invalidate(viewId);
+	}
+
+	private startReferencePolling(): void {
+		this.registerInterval(
+			window.setInterval(() => {
+				void this.checkReferenceChanges();
+			}, 30_000),
+		);
+	}
+
+	private async checkReferenceChanges(): Promise<void> {
+		const referenceViews = this.settings.calendarViews.filter((view) => view.reference);
+		if (referenceViews.length === 0) return;
+
+		let changed = false;
+		for (const view of referenceViews) {
+			if (await this.references.hasChanged(view)) {
+				changed = true;
+				break;
+			}
+		}
+		if (changed) {
+			this.refreshAllCalendarViews();
+		}
 	}
 
 	refreshAllCalendarViews(): void {

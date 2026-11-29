@@ -85,14 +85,35 @@ async function scanFolder(
 	}
 }
 
+/** Load the raw source views stored in a nested vault's Co Notes data.json. */
+export async function loadNestedVaultSourceViews(
+	adapter: DataAdapter,
+	vault: NestedVault,
+): Promise<CalendarViewConfig[]> {
+	const contents = await adapter.read(vault.configPath);
+	return parseSettingsImport(contents).calendarViews;
+}
+
 /** Load the calendar views stored in a nested vault's Co Notes data.json. */
 export async function loadNestedVaultViews(
 	adapter: DataAdapter,
 	vault: NestedVault,
 ): Promise<CalendarViewConfig[]> {
-	const contents = await adapter.read(vault.configPath);
-	const settings = parseSettingsImport(contents);
-	return settings.calendarViews.map((view) => importCalendarView(vault.path, view));
+	const sourceViews = await loadNestedVaultSourceViews(adapter, vault);
+	return sourceViews.map((view) => importCalendarView(vault.path, view));
+}
+
+/** Build a live reference to a nested vault view instead of copying its sources. */
+export function createReferenceView(
+	vaultPath: string,
+	source: CalendarViewConfig,
+): CalendarViewConfig {
+	return {
+		id: generateId(),
+		name: source.name,
+		sources: [],
+		reference: { vaultPath, sourceViewId: source.id },
+	};
 }
 
 /**
@@ -103,9 +124,16 @@ export function importCalendarView(
 	vaultPath: string,
 	view: CalendarViewConfig,
 ): CalendarViewConfig {
+	return prefixCalendarView(vaultPath, { ...view, id: generateId() });
+}
+
+/** Rewrite a view's note paths to point into a nested vault, keeping its id and name. */
+export function prefixCalendarView(
+	vaultPath: string,
+	view: CalendarViewConfig,
+): CalendarViewConfig {
 	return {
 		...view,
-		id: generateId(),
 		sources: view.sources.map((source) => prefixSourcePath(vaultPath, source)),
 		weeklySources: (view.weeklySources ?? []).map((source) =>
 			prefixSourcePath(vaultPath, source),

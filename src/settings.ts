@@ -374,6 +374,21 @@ export class CoNotesSettingTab extends PluginSettingTab {
 			void this.deleteCalendarView(index);
 		});
 
+		if (config.reference) {
+			card.createDiv({
+				text: tr('settings.reference.badge', { path: config.reference.vaultPath }),
+				cls: 'co-notes-settings-reference-badge',
+			});
+			const unlinkBtn = card.createEl('button', {
+				text: tr('settings.reference.unlink'),
+				cls: 'co-notes-btn co-notes-btn-secondary',
+			});
+			unlinkBtn.addEventListener('click', () => {
+				void this.unlinkReference(config);
+			});
+			return;
+		}
+
 		// ── Shared source categories ──────────────────────────────────────────
 		card.createDiv({
 			text: tr('settings.categories'),
@@ -751,6 +766,23 @@ export class CoNotesSettingTab extends PluginSettingTab {
 		this.plugin.settings.calendarViews.splice(index, 1);
 		await this.plugin.saveSettings();
 		this.update();
+	}
+
+	private async unlinkReference(config: CalendarViewConfig): Promise<void> {
+		const resolved = await this.plugin.resolveConfig(config);
+		if (!resolved) {
+			new Notice(this.plugin.t('calendar.referenceMissing'));
+			return;
+		}
+
+		delete config.reference;
+		config.sources = resolved.sources;
+		config.categories = resolved.categories;
+		config.weeklySources = resolved.weeklySources;
+		config.monthlySources = resolved.monthlySources;
+		await this.plugin.saveSettings();
+		this.update();
+		new Notice(this.plugin.t('settings.reference.unlinkSuccess'));
 	}
 
 	private async addSource(config: CalendarViewConfig): Promise<void> {

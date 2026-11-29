@@ -197,3 +197,44 @@ test('rejects malformed or structurally invalid imports', () => {
 		assert.throws(() => parseSettingsImport(contents), undefined, contents);
 	}
 });
+
+test('round-trips reference views on import', () => {
+	const settings = {
+		...createSettings(),
+		calendarViews: [
+			{
+				id: 'linked-1',
+				name: 'Linked',
+				sources: [],
+				reference: { vaultPath: 'SubVault', sourceViewId: 'view-1' },
+			},
+		],
+	};
+	const imported = parseSettingsImport(JSON.stringify(settings));
+	assert.deepEqual(imported.calendarViews[0].reference, {
+		vaultPath: 'SubVault',
+		sourceViewId: 'view-1',
+	});
+	assert.deepEqual(imported.calendarViews[0].sources, []);
+});
+
+test('rejects invalid references on import', () => {
+	const invalidDocuments = [
+		JSON.stringify({
+			...createSettings(),
+			calendarViews: [{ id: 'x', name: 'X', sources: [], reference: { vaultPath: 1, sourceViewId: 'v' } }],
+		}),
+		JSON.stringify({
+			...createSettings(),
+			calendarViews: [{ id: 'x', name: 'X', sources: [], reference: { vaultPath: 'Sub' } }],
+		}),
+		JSON.stringify({
+			...createSettings(),
+			calendarViews: [{ id: 'x', name: 'X', sources: [], reference: 'nope' }],
+		}),
+	];
+
+	for (const contents of invalidDocuments) {
+		assert.throws(() => parseSettingsImport(contents), undefined, contents);
+	}
+});

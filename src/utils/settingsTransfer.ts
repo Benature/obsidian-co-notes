@@ -1,5 +1,6 @@
 import {
 	type CalendarViewConfig,
+	type CalendarViewReference,
 	type CoNotesSettings,
 	type CoNotesLanguage,
 	type CoNotesWeekStart,
@@ -92,7 +93,18 @@ function parseCalendarView(value: unknown): CalendarViewConfig {
 		if (!Array.isArray(record.categories)) throw new Error('Invalid source categories');
 		view.categories = record.categories.map(parseNoteCategory);
 	}
+	if (record.reference !== undefined) {
+		view.reference = parseReference(record.reference);
+	}
 	return normalizeSourceCategories(view);
+}
+
+function parseReference(value: unknown): CalendarViewReference {
+	const record = expectRecord(value);
+	return {
+		vaultPath: expectString(record, 'vaultPath'),
+		sourceViewId: expectString(record, 'sourceViewId'),
+	};
 }
 
 function parseNoteSource(value: unknown): NoteSource {

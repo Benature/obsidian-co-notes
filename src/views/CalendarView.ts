@@ -110,20 +110,48 @@ export class CalendarView extends ItemView {
 	}
 
 	private render(): void {
+		const config = this.getConfig();
+		if (!config) {
+			if (!this.configId) {
+				// The leaf was just created and `setState` has not supplied a
+				// config id yet; render nothing and let `setState` follow up.
+				return;
+			}
+			if (this.plugin.settings.calendarViews.length > 0) {
+				// The view this leaf pointed at was deleted; close the orphaned
+				// leaf instead of showing a permanent "config not found" error.
+				window.setTimeout(() => this.leaf.detach(), 0);
+				return;
+			}
+			this.renderEmpty(this.plugin.t('calendar.configMissing'));
+			return;
+		}
+
+		if (config.reference) {
+			this.renderEmpty(this.plugin.t('calendar.loading'));
+			void this.plugin.resolveConfig(config).then((resolved) => {
+				// Ignore stale resolutions after the view switched config.
+				const current = this.getConfig();
+				if (!current || current.id !== config.id) {
+					return;
+				}
+				if (!resolved) {
+					this.renderEmpty(this.plugin.t('calendar.referenceMissing'));
+					return;
+				}
+				this.renderResolved(resolved);
+			});
+			return;
+		}
+
+		this.renderResolved(config);
+	}
+
+	private renderResolved(config: CalendarViewConfig): void {
 		const container = this.contentEl;
 		container.empty();
 		container.addClass('co-notes-calendar-container');
 		container.toggleClass('co-notes-year-mode', this.viewMode === 'year');
-		const tr = this.plugin.t.bind(this.plugin);
-
-		const config = this.getConfig();
-		if (!config) {
-			container.createDiv({
-				cls: 'co-notes-empty-state',
-				text: tr('calendar.configMissing'),
-			});
-			return;
-		}
 
 		container.style.setProperty(
 			'--co-notes-source-indicator-min-height',
@@ -138,6 +166,13 @@ export class CalendarView extends ItemView {
 		} else {
 			this.renderCalendar(container, config);
 		}
+	}
+
+	private renderEmpty(message: string): void {
+		const container = this.contentEl;
+		container.empty();
+		container.addClass('co-notes-calendar-container');
+		container.createDiv({ cls: 'co-notes-empty-state', text: message });
 	}
 
 	private renderCalendar(container: HTMLElement, config: CalendarViewConfig): void {
