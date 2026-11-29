@@ -35,6 +35,7 @@ export class SourceConfigModal extends Modal {
 		let pathTemplate = this.source.pathTemplate;
 		let checkboxProperty = this.source.checkboxProperty ?? '';
 		let markerSymbol = this.source.markerSymbol ?? '';
+		let template = this.source.template ?? '';
 
 		new Setting(contentEl).setName(tr('settings.pathTemplate')).addText((text) => {
 			text.setValue(pathTemplate)
@@ -43,6 +44,14 @@ export class SourceConfigModal extends Modal {
 					pathTemplate = value;
 				});
 			text.inputEl.addClass('co-notes-source-detail-path');
+		});
+
+		new Setting(contentEl).setName(tr('settings.template')).setDesc(tr('settings.templateHint')).addText((text) => {
+			text.setValue(template)
+				.setPlaceholder(tr('settings.templatePlaceholder'))
+				.onChange((value) => {
+					template = value;
+				});
 		});
 
 		new Setting(contentEl).setName(tr('settings.checkboxProperty')).addText((text) => {
@@ -69,6 +78,7 @@ export class SourceConfigModal extends Modal {
 				this.source.pathTemplate = pathTemplate;
 				this.source.checkboxProperty = checkboxProperty.trim() || undefined;
 				this.source.markerSymbol = markerSymbol || undefined;
+				this.source.template = template.trim() || undefined;
 				void this.onSave().then(() => this.close());
 			});
 		});

@@ -16,6 +16,8 @@ export interface NoteSource {
 	checkboxProperty?: string;
 	/** Symbol shown on the calendar day when the checkbox is true, e.g. "✓". */
 	markerSymbol?: string;
+	/** Vault-relative path to a template note whose content seeds newly created notes. Empty disables templates. */
+	template?: string;
 }
 
 export interface CalendarViewConfig {

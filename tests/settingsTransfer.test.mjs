@@ -52,6 +52,7 @@ function createSettings() {
 						color: '#4a9eff',
 						checkboxProperty: 'done',
 						markerSymbol: '⭐',
+						template: 'template/daily.md',
 					},
 				],
 				weeklySources: [

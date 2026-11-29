@@ -58,6 +58,9 @@ type TranslationKey =
 	| 'settings.checkboxPropertyPlaceholder'
 	| 'settings.markerSymbol'
 	| 'settings.markerSymbolDefault'
+	| 'settings.template'
+	| 'settings.templatePlaceholder'
+	| 'settings.templateHint'
 	| 'settings.dragToReorder'
 	| 'settings.categories'
 	| 'settings.addCategory'
@@ -150,6 +153,9 @@ const translations: Record<ResolvedLanguage, Record<TranslationKey, string>> = {
 		'settings.checkboxPropertyPlaceholder': '例如：done（留空则不标记）',
 		'settings.markerSymbol': '标记符号',
 		'settings.markerSymbolDefault': '默认 (✓)',
+		'settings.template': '笔记模板',
+		'settings.templatePlaceholder': '例如：template/daily.md（留空则创建空白笔记）',
+		'settings.templateHint': '新建笔记时复制该模板文件的内容；支持与路径模板相同的 {YYYY}、{MM}、{DD} 等日期占位符。',
 		'settings.dragToReorder': '拖拽调整顺序',
 		'settings.categories': '来源分类',
 		'settings.addCategory': '+ 添加分类',
@@ -244,6 +250,9 @@ const translations: Record<ResolvedLanguage, Record<TranslationKey, string>> = {
 		'settings.checkboxPropertyPlaceholder': 'e.g. done (empty to disable)',
 		'settings.markerSymbol': 'Marker symbol',
 		'settings.markerSymbolDefault': 'Default (✓)',
+		'settings.template': 'Note template',
+		'settings.templatePlaceholder': 'e.g. template/daily.md (empty creates a blank note)',
+		'settings.templateHint': 'Copies the template file content when creating a note; supports the same {YYYY}, {MM}, {DD} date tokens as path templates.',
 		'settings.dragToReorder': 'Drag to reorder',
 		'settings.categories': 'Source categories',
 		'settings.addCategory': '+ Add category',

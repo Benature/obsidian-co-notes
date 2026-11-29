@@ -106,6 +106,7 @@ function parseNoteSource(value: unknown): NoteSource {
 	copyOptionalString(record, 'categoryId', source);
 	copyOptionalString(record, 'checkboxProperty', source);
 	copyOptionalString(record, 'markerSymbol', source);
+	copyOptionalString(record, 'template', source);
 	return source;
 }
 
@@ -139,7 +140,7 @@ function copyOptionalSources(
 
 function copyOptionalString(
 	record: Record<string, unknown>,
-	key: 'categoryId' | 'checkboxProperty' | 'markerSymbol',
+	key: 'categoryId' | 'checkboxProperty' | 'markerSymbol' | 'template',
 	target: NoteSource,
 ): void {
 	const value = record[key];

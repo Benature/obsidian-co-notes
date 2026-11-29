@@ -18,6 +18,7 @@ import {
 	normalizeSourceIndicatorHeight,
 } from '../types';
 import {
+	formatPath,
 	getCalendarDayType,
 	getFilePath,
 	getIsoWeekNumber,
@@ -381,7 +382,7 @@ export class CalendarView extends ItemView {
 							indicator.title = `${source.name}${exists ? '' : tr('calendar.missingNoteSuffix')}`;
 
 							addActionHandlers(indicator, () => {
-								void this.openOrCreateNote(filePath);
+								void this.openOrCreateNote(filePath, source, date);
 							});
 						}
 					}
@@ -468,7 +469,7 @@ export class CalendarView extends ItemView {
 
 				indicator.title = `${source.name}${exists ? '' : tr('calendar.missingNoteSuffix')}`;
 				addActionHandlers(indicator, () => {
-					void this.openOrCreateNote(filePath);
+					void this.openOrCreateNote(filePath, source, weekReferenceDate);
 				});
 			}
 		}
@@ -574,7 +575,7 @@ export class CalendarView extends ItemView {
 				// Clicking the monthly-note indicator opens/creates the monthly note
 				indicator.title = `${monthlySource.name}${exists ? '' : tr('calendar.missingNoteSuffix')}`;
 				addActionHandlers(indicator, () => {
-					void this.openOrCreateNote(filePath);
+					void this.openOrCreateNote(filePath, monthlySource, monthDate);
 				});
 			}
 
@@ -630,7 +631,7 @@ export class CalendarView extends ItemView {
 		return count;
 	}
 
-	private async openOrCreateNote(filePath: string): Promise<void> {
+	private async openOrCreateNote(filePath: string, source: NoteSource, date: Date): Promise<void> {
 		let file = this.app.vault.getAbstractFileByPath(filePath);
 
 		if (!(file instanceof TFile)) {
@@ -646,7 +647,8 @@ export class CalendarView extends ItemView {
 				await ensureFolder(this.app, dir);
 			}
 			try {
-				file = await this.app.vault.create(filePath, '');
+				const content = await resolveTemplateContent(this.app, source, date);
+				file = await this.app.vault.create(filePath, content);
 				// Refresh so the new note is reflected
 				this.render();
 			} catch {
@@ -744,6 +746,35 @@ async function ensureFolder(app: App, folderPath: string): Promise<void> {
 			}
 		}
 	}
+}
+
+async function resolveTemplateContent(app: App, source: NoteSource, date: Date): Promise<string> {
+	const templatePath = source.template?.trim();
+	if (!templatePath) {
+		return '';
+	}
+
+	const templateFile = resolveTemplateFile(app, templatePath);
+	if (!templateFile) {
+		return '';
+	}
+
+	const content = await app.vault.read(templateFile);
+	return formatPath(content, date);
+}
+
+function resolveTemplateFile(app: App, templatePath: string): TFile | null {
+	const direct = app.vault.getAbstractFileByPath(templatePath);
+	if (direct instanceof TFile) {
+		return direct;
+	}
+	if (!templatePath.endsWith('.md')) {
+		const withExtension = app.vault.getAbstractFileByPath(`${templatePath}.md`);
+		if (withExtension instanceof TFile) {
+			return withExtension;
+		}
+	}
+	return null;
 }
 
 /**
