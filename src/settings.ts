@@ -4,6 +4,7 @@ import { resolveLanguage, t } from './i18n';
 import {
 	CoNotesSettings,
 	CalendarViewConfig,
+	CalendarViewReference,
 	NoteSource,
 	NoteCategory,
 	DEFAULT_COLORS,
@@ -70,6 +71,10 @@ export const DEFAULT_SETTINGS: CoNotesSettings = {
 
 export class CoNotesSettingTab extends PluginSettingTab {
 	plugin: CoNotesPlugin;
+	/** Maps a linked source view id to the reference pointing at it, for write-back. */
+	private linkedReferences = new Map<string, CalendarViewReference>();
+	/** Maps a linked source view id to the local (upper-vault) view, for name sync. */
+	private linkedLocalViews = new Map<string, CalendarViewConfig>();
 
 	constructor(app: App, plugin: CoNotesPlugin) {
 		super(app, plugin);
@@ -324,20 +329,22 @@ export class CoNotesSettingTab extends PluginSettingTab {
 
 	private renderCalendarViews(container: HTMLElement): void {
 		container.empty();
+		this.linkedReferences.clear();
+		this.linkedLocalViews.clear();
 		const views = this.plugin.settings.calendarViews;
 		for (let i = 0; i < views.length; i++) {
 			const config = views[i];
 			if (config) {
-				this.renderCalendarViewConfig(container, config, i);
+				void this.renderCalendarViewConfig(container, config, i);
 			}
 		}
 	}
 
-	private renderCalendarViewConfig(
+	private async renderCalendarViewConfig(
 		container: HTMLElement,
 		config: CalendarViewConfig,
 		index: number,
-	): void {
+	): Promise<void> {
 		const card = container.createDiv('co-notes-settings-view-card');
 		const tr = this.plugin.t.bind(this.plugin);
 
@@ -350,10 +357,6 @@ export class CoNotesSettingTab extends PluginSettingTab {
 		const nameInput = nameRow.createEl('input', {
 			cls: 'co-notes-view-name-input',
 			attr: { type: 'text', value: config.name },
-		});
-		nameInput.addEventListener('change', () => {
-			config.name = nameInput.value;
-			void this.plugin.saveSettings();
 		});
 
 		const actions = cardHeader.createDiv('co-notes-settings-view-actions');
@@ -379,15 +382,38 @@ export class CoNotesSettingTab extends PluginSettingTab {
 				text: tr('settings.reference.badge', { path: config.reference.vaultPath }),
 				cls: 'co-notes-settings-reference-badge',
 			});
-			const unlinkBtn = card.createEl('button', {
-				text: tr('settings.reference.unlink'),
-				cls: 'co-notes-btn co-notes-btn-secondary',
+
+			const source = await this.plugin.references.loadSourceView(config.reference);
+			if (!source) {
+				card.createDiv({
+					text: tr('calendar.referenceMissing'),
+					cls: 'co-notes-field-hint',
+				});
+				this.renderUnlinkButton(card, config);
+				return;
+			}
+
+			this.linkedReferences.set(source.id, config.reference);
+			this.linkedLocalViews.set(source.id, config);
+			nameInput.value = source.name;
+			nameInput.addEventListener('change', () => {
+				source.name = nameInput.value;
+				void this.saveView(source);
 			});
-			unlinkBtn.addEventListener('click', () => {
-				void this.unlinkReference(config);
-			});
+			this.renderViewEditor(card, source);
+			this.renderUnlinkButton(card, config);
 			return;
 		}
+
+		nameInput.addEventListener('change', () => {
+			config.name = nameInput.value;
+			void this.saveView(config);
+		});
+		this.renderViewEditor(card, config);
+	}
+
+	private renderViewEditor(card: HTMLElement, config: CalendarViewConfig): void {
+		const tr = this.plugin.t.bind(this.plugin);
 
 		// ── Shared source categories ──────────────────────────────────────────
 		card.createDiv({
@@ -414,6 +440,16 @@ export class CoNotesSettingTab extends PluginSettingTab {
 		}
 	}
 
+	private renderUnlinkButton(card: HTMLElement, config: CalendarViewConfig): void {
+		const unlinkBtn = card.createEl('button', {
+			text: this.plugin.t('settings.reference.unlink'),
+			cls: 'co-notes-btn co-notes-btn-secondary',
+		});
+		unlinkBtn.addEventListener('click', () => {
+			void this.unlinkReference(config);
+		});
+	}
+
 	private renderCategoryConfig(
 		container: HTMLElement,
 		config: CalendarViewConfig,
@@ -430,7 +466,7 @@ export class CoNotesSettingTab extends PluginSettingTab {
 		colorInput.addEventListener('change', () => {
 			category.color = colorInput.value;
 			normalizeSourceCategories(config);
-			void this.plugin.saveSettings().then(() => this.update());
+			void this.saveView(config).then(() => this.update());
 		});
 
 		const nameInput = header.createEl('input', {
@@ -440,7 +476,7 @@ export class CoNotesSettingTab extends PluginSettingTab {
 		nameInput.addEventListener('change', () => {
 			category.name = nameInput.value;
 			normalizeSourceCategories(config);
-			void this.plugin.saveSettings().then(() => this.update());
+			void this.saveView(config).then(() => this.update());
 		});
 
 		const deleteBtn = header.createEl('button', {
@@ -469,7 +505,7 @@ export class CoNotesSettingTab extends PluginSettingTab {
 			toggleBtn.addEventListener('click', () => {
 				if (source) {
 					config[key] = getPeriodSources(config, key).filter((item) => item.id !== source.id);
-					void this.plugin.saveSettings().then(() => this.update());
+					void this.saveView(config).then(() => this.update());
 				} else {
 					void this.addPeriodSource(config, category, key);
 				}
@@ -482,7 +518,7 @@ export class CoNotesSettingTab extends PluginSettingTab {
 				setIcon(configureBtn, 'settings-2');
 				configureBtn.addEventListener('click', () => {
 					new SourceConfigModal(this.app, this.plugin, source, key, async () => {
-						await this.plugin.saveSettings();
+						await this.saveView(config);
 					}).open();
 				});
 			}
@@ -536,7 +572,7 @@ export class CoNotesSettingTab extends PluginSettingTab {
 				pathTemplate: getDefaultSourcePath(key),
 			},
 		];
-		await this.plugin.saveSettings();
+		await this.saveView(config);
 		this.update();
 	}
 
@@ -549,7 +585,7 @@ export class CoNotesSettingTab extends PluginSettingTab {
 				(source) => source.categoryId !== category.id,
 			);
 		}
-		await this.plugin.saveSettings();
+		await this.saveView(config);
 		this.update();
 	}
 
@@ -785,6 +821,27 @@ export class CoNotesSettingTab extends PluginSettingTab {
 		new Notice(this.plugin.t('settings.reference.unlinkSuccess'));
 	}
 
+	/**
+	 * Persist a view being edited in the settings UI. Linked views write their
+	 * source view back to the nested vault; ordinary views save local settings.
+	 */
+	private async saveView(config: CalendarViewConfig): Promise<void> {
+		const reference = this.linkedReferences.get(config.id);
+		if (!reference) {
+			await this.plugin.saveSettings();
+			return;
+		}
+
+		normalizeSourceCategories(config);
+		await this.plugin.references.writeSourceView(reference, config);
+		const localView = this.linkedLocalViews.get(config.id);
+		if (localView) {
+			localView.name = config.name;
+		}
+		// Persist the synced local name too; `saveSettings` also refreshes views.
+		await this.plugin.saveSettings();
+	}
+
 	private async addSource(config: CalendarViewConfig): Promise<void> {
 		const colorIndex = config.sources.length % DEFAULT_COLORS.length;
 		const newSource: NoteSource = {
@@ -991,7 +1048,7 @@ export class CoNotesSettingTab extends PluginSettingTab {
 		if (!source) return;
 		sources.splice(targetIndex, 0, source);
 		config[key] = sources;
-		await this.plugin.saveSettings();
+		await this.saveView(config);
 		this.update();
 	}
 }

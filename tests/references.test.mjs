@@ -33,6 +33,7 @@ class FakeAdapter {
 		this.files = files;
 		this.stats = stats;
 		this.reads = 0;
+		this.writes = {};
 	}
 
 	async read(path) {
@@ -48,6 +49,10 @@ class FakeAdapter {
 			return null;
 		}
 		return { type: 'file', mtime: this.stats[path], ctime: 0, size: 0 };
+	}
+
+	async write(path, data) {
+		this.writes[path] = data;
 	}
 }
 
@@ -153,4 +158,46 @@ test('hasChanged reports only after a change from the cached mtime', async () =>
 
 	adapter.stats[DATA_PATH] = 200;
 	assert.equal(await service.hasChanged(refView()), true);
+});
+
+test('loadSourceView returns the raw (unprefixed) source view', async () => {
+	const adapter = new FakeAdapter(
+		{ [DATA_PATH]: sourceSettings() },
+		{ [DATA_PATH]: 100 },
+	);
+	const service = new ReferenceService(adapter, 'co-notes', '.obsidian');
+
+	const source = await service.loadSourceView({ vaultPath: 'SubVault', sourceViewId: 'view-1' });
+
+	assert.equal(source.id, 'view-1');
+	assert.equal(source.name, 'Diary');
+	assert.equal(source.sources[0].pathTemplate, 'daily/{YYYY-MM-DD}');
+});
+
+test('writeSourceView replaces the source view and keeps other fields', async () => {
+	const adapter = new FakeAdapter(
+		{ [DATA_PATH]: sourceSettings() },
+		{ [DATA_PATH]: 100 },
+	);
+	const service = new ReferenceService(adapter, 'co-notes', '.obsidian');
+
+	const source = await service.loadSourceView({ vaultPath: 'SubVault', sourceViewId: 'view-1' });
+	source.name = 'Renamed';
+	source.sources.push({
+		id: 's2',
+		categoryId: 'c1',
+		name: 'Renamed',
+		pathTemplate: 'notes/{YYYY-MM-DD}',
+		color: '#51cf66',
+	});
+
+	await service.writeSourceView({ vaultPath: 'SubVault', sourceViewId: 'view-1' }, source);
+
+	const written = JSON.parse(adapter.writes[DATA_PATH]);
+	assert.equal(written.calendarViews[0].name, 'Renamed');
+	assert.equal(written.calendarViews[0].sources.length, 2);
+	assert.equal(written.calendarViews[0].sources[1].pathTemplate, 'notes/{YYYY-MM-DD}');
+	// Top-level settings are preserved
+	assert.equal(written.confirmBeforeCreate, true);
+	assert.equal(written.globalSourceIndicatorHeight, 8);
 });

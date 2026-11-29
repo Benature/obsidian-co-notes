@@ -63,6 +63,46 @@ export class ReferenceService {
 		}
 	}
 
+	/** Load the raw (unprefixed) source view for editing. */
+	async loadSourceView(
+		reference: CalendarViewReference,
+	): Promise<CalendarViewConfig | null> {
+		try {
+			const contents = await this.adapter.read(this.dataPath(reference));
+			const settings = parseSettingsImport(contents);
+			return (
+				settings.calendarViews.find((view) => view.id === reference.sourceViewId) ?? null
+			);
+		} catch {
+			return null;
+		}
+	}
+
+	/** Write an edited source view back into the nested vault's data.json. */
+	async writeSourceView(
+		reference: CalendarViewReference,
+		source: CalendarViewConfig,
+	): Promise<void> {
+		const dataPath = this.dataPath(reference);
+		const contents = await this.adapter.read(dataPath);
+		const data: unknown = JSON.parse(contents);
+		if (!isRecord(data) || !Array.isArray(data.calendarViews)) {
+			throw new Error('Invalid nested vault config');
+		}
+
+		const views = data.calendarViews as unknown[];
+		const index = views.findIndex(
+			(view) => isRecord(view) && view.id === reference.sourceViewId,
+		);
+		if (index < 0) {
+			throw new Error('Source view not found');
+		}
+
+		views[index] = source;
+		await this.adapter.write(dataPath, `${JSON.stringify(data, null, 2)}\n`);
+		this.invalidate();
+	}
+
 	private dataPath(reference: CalendarViewReference): string {
 		return `${reference.vaultPath}/${this.configDir}/plugins/${this.pluginDir}/data.json`;
 	}
@@ -98,4 +138,8 @@ export class ReferenceService {
 			return null;
 		}
 	}
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
