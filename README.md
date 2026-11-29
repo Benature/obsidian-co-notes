@@ -17,6 +17,7 @@ Instead of being limited to a single daily note location, you can define multipl
 - Adjustable source indicator height and day cell minimum height
 - Chinese and English UI support
 - Export and import settings as JSON backups
+- Import calendar views from nested Obsidian vaults
 
 ## My Story: Collaborating with AI notes without blurring authorship
 
@@ -83,11 +84,15 @@ Co Notes currently supports:
 - Multiple calendar views
 - Multiple note sources per calendar view
 - JSON settings export and import
+- Import calendar views from nested Obsidian vaults
 
 When holidays are enabled, Co Notes fetches and caches them by year. China uses [holiday-cn](https://github.com/NateScarlet/holiday-cn), including public holidays and adjusted workdays. Other countries use nationwide public holidays from [Nager.Date](https://date.nager.at/). Failed requests fall back to regular weekend rules without affecting calendar or note features.
 
-## Commands
+## Nested vaults
 
+When a folder inside the current vault is itself an Obsidian vault (it has its own config directory), you can import its calendar views without retyping them. Open **Settings -> Community plugins -> Co Notes** and choose **Import from nested vault**. Co Notes scans the vault for nested vaults, lists the views found in their Co Notes settings, and copies them into the current vault with paths automatically rewritten to point into the nested vault.
+
+## Commands
 Co Notes registers one command per calendar view:
 
 - `Open calendar: <view name>`

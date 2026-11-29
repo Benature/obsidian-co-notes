@@ -1291,3 +1291,54 @@
 		width: auto;
 	}
 }
+
+/* ── Nested vault import modal ─────────────────────────────────────────── */
+
+.co-notes-nested-vault-modal {
+	min-width: 320px;
+	max-width: 480px;
+}
+
+.co-notes-nested-vault-status,
+.co-notes-nested-vault-empty {
+	padding: 12px 0;
+	color: var(--text-muted);
+	font-size: 13px;
+}
+
+.co-notes-nested-vault-name {
+	margin-top: 14px;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.co-notes-nested-vault-path {
+	margin-bottom: 6px;
+	font-family: var(--font-monospace);
+	font-size: 11px;
+	color: var(--text-faint);
+}
+
+.co-notes-nested-vault-views {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin-bottom: 8px;
+}
+
+.co-notes-nested-vault-view {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 8px 10px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	background: var(--background-secondary);
+}
+
+.co-notes-nested-vault-view-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}

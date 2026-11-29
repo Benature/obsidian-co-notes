@@ -17,6 +17,7 @@
 - 可调节来源格高度和日期格最小高度
 - 支持中英文界面
 - 支持导出和导入 JSON 配置备份
+- 从嵌套 Obsidian vault 导入日历视图
 
 ## My Story——我与 AI 笔记的协同与区分
 
@@ -83,8 +84,13 @@ Co Notes 当前支持：
 - 多个日历视图
 - 每个日历视图中的多个笔记来源
 - JSON 配置导出与导入
+- 从嵌套 Obsidian vault 导入日历视图
 
 启用节假日后，插件会按年份在线获取并缓存公共假日。中国使用 [holiday-cn](https://github.com/NateScarlet/holiday-cn)，包含法定节假日和调休工作日；其他国家使用 [Nager.Date](https://date.nager.at/) 的全国性公共假日。请求失败时回退到普通周末规则，不影响日历和笔记功能。
+
+## 嵌套 vault
+
+当当前 vault 中的某个文件夹本身也是一个 Obsidian vault（即包含自己的配置目录）时，你可以直接导入它的日历视图，无需重新填写。打开 **设置 -> 第三方插件 -> Co Notes**，点击 **从嵌套 vault 导入**。Co Notes 会扫描当前 vault 中的嵌套 vault，列出其 Co Notes 配置里的视图，并把它们复制到当前 vault，同时自动重写路径模板，使其指向嵌套 vault。
 
 ## 命令
 

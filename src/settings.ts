@@ -26,6 +26,7 @@ import {
 	type SourcePeriodKey,
 } from './utils/sourceCategories';
 import { SourceConfigModal } from './views/SourceConfigModal';
+import { NestedVaultImportModal } from './views/NestedVaultImportModal';
 
 export type { CoNotesSettings };
 
@@ -268,12 +269,21 @@ export class CoNotesSettingTab extends PluginSettingTab {
 		const viewsContainer = containerEl.createDiv('co-notes-settings-views');
 		this.renderCalendarViews(viewsContainer);
 
-		const addBtn = containerEl.createEl('button', {
+		const actionsRow = containerEl.createDiv('co-notes-settings-view-actions');
+		const addBtn = actionsRow.createEl('button', {
 			text: tr('settings.addCalendarView'),
 			cls: 'co-notes-btn co-notes-btn-cta',
 		});
 		addBtn.addEventListener('click', () => {
 			void this.addCalendarView();
+		});
+
+		const importBtn = actionsRow.createEl('button', {
+			text: tr('settings.importFromVault.button'),
+			cls: 'co-notes-btn co-notes-btn-secondary',
+		});
+		importBtn.addEventListener('click', () => {
+			new NestedVaultImportModal(this.app, this.plugin, () => this.update()).open();
 		});
 
 		containerEl.createDiv({

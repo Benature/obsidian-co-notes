@@ -92,7 +92,14 @@ type TranslationKey =
 	| 'settings.weeklySource'
 	| 'settings.monthlySource'
 	| 'settings.weeklySourceHint'
-	| 'settings.monthlySourceHint';
+	| 'settings.monthlySourceHint'
+	| 'settings.importFromVault.button'
+	| 'settings.importFromVault.title'
+	| 'settings.importFromVault.loading'
+	| 'settings.importFromVault.empty'
+	| 'settings.importFromVault.add'
+	| 'settings.importFromVault.added'
+	| 'settings.importFromVault.success';
 
 const translations: Record<ResolvedLanguage, Record<TranslationKey, string>> = {
 	'zh-CN': {
@@ -188,6 +195,13 @@ const translations: Record<ResolvedLanguage, Record<TranslationKey, string>> = {
 		'settings.monthlySource': '月记来源',
 		'settings.weeklySourceHint': '在月历每周行左侧显示，路径模板可用 {WW} 等周格式。',
 		'settings.monthlySourceHint': '在年历视图中显示，路径模板可用 {YYYY}、{MM}。',
+		'settings.importFromVault.button': '从嵌套 vault 导入',
+		'settings.importFromVault.title': '从嵌套 vault 导入视图',
+		'settings.importFromVault.loading': '正在扫描嵌套 vault…',
+		'settings.importFromVault.empty': '未找到包含 Co Notes 配置的嵌套 vault。',
+		'settings.importFromVault.add': '添加',
+		'settings.importFromVault.added': '已添加',
+		'settings.importFromVault.success': '已添加视图「{{name}}」。',
 	},
 	en: {
 		'main.ribbonTooltip': 'Co Notes calendar',
@@ -285,6 +299,13 @@ const translations: Record<ResolvedLanguage, Record<TranslationKey, string>> = {
 		'settings.monthlySource': 'Monthly note source',
 		'settings.weeklySourceHint': 'Shown in a left column of each week row. Week tokens like {WW} are supported.',
 		'settings.monthlySourceHint': 'Shown in the year view. Tokens like {YYYY} and {MM} are supported.',
+		'settings.importFromVault.button': 'Import from nested vault',
+		'settings.importFromVault.title': 'Import views from nested vault',
+		'settings.importFromVault.loading': 'Scanning nested vaults…',
+		'settings.importFromVault.empty': 'No nested vaults with a Co Notes config were found.',
+		'settings.importFromVault.add': 'Add',
+		'settings.importFromVault.added': 'Added',
+		'settings.importFromVault.success': 'Added view "{{name}}".',
 	},
 };
 
