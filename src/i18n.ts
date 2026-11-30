@@ -47,6 +47,8 @@ type TranslationKey =
 	| 'settings.newCalendarView'
 	| 'settings.newSource'
 	| 'settings.viewName'
+	| 'settings.icon'
+	| 'settings.iconPickerTitle'
 	| 'settings.openView'
 	| 'settings.delete'
 	| 'settings.noteSources'
@@ -155,6 +157,8 @@ const translations: Record<ResolvedLanguage, Record<TranslationKey, string>> = {
 		'settings.newCalendarView': '新日历视图',
 		'settings.newSource': '来源 {{label}}',
 		'settings.viewName': '视图名称',
+		'settings.icon': '图标',
+		'settings.iconPickerTitle': '选择图标',
 		'settings.openView': '打开视图',
 		'settings.delete': '删除',
 		'settings.noteSources': '笔记来源',
@@ -265,6 +269,8 @@ const translations: Record<ResolvedLanguage, Record<TranslationKey, string>> = {
 		'settings.newCalendarView': 'New calendar view',
 		'settings.newSource': 'Source {{label}}',
 		'settings.viewName': 'View name',
+		'settings.icon': 'Icon',
+		'settings.iconPickerTitle': 'Choose an icon',
 		'settings.openView': 'Open view',
 		'settings.delete': 'Delete',
 		'settings.noteSources': 'Note sources',

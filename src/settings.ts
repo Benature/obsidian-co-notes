@@ -28,6 +28,7 @@ import {
 } from './utils/sourceCategories';
 import { SourceConfigModal } from './views/SourceConfigModal';
 import { NestedVaultImportModal } from './views/NestedVaultImportModal';
+import { IconPickerModal } from './views/IconPickerModal';
 
 export type { CoNotesSettings };
 
@@ -395,21 +396,47 @@ export class CoNotesSettingTab extends PluginSettingTab {
 
 			this.linkedReferences.set(source.id, config.reference);
 			this.linkedLocalViews.set(source.id, config);
-			nameInput.value = source.name;
-			nameInput.addEventListener('change', () => {
-				source.name = nameInput.value;
-				void this.saveView(source);
-			});
+			this.renderNameAndIcon(nameRow, nameInput, source);
 			this.renderViewEditor(card, source);
 			this.renderUnlinkButton(card, config);
 			return;
 		}
 
+		this.renderNameAndIcon(nameRow, nameInput, config);
+		this.renderViewEditor(card, config);
+	}
+
+	private renderNameAndIcon(
+		nameRow: HTMLElement,
+		nameInput: HTMLInputElement,
+		config: CalendarViewConfig,
+	): void {
+		nameInput.value = config.name;
 		nameInput.addEventListener('change', () => {
 			config.name = nameInput.value;
 			void this.saveView(config);
 		});
-		this.renderViewEditor(card, config);
+
+		const iconButton = nameRow.createEl('button', {
+			cls: 'co-notes-settings-icon-button',
+			attr: {
+				type: 'button',
+				'aria-label': this.plugin.t('settings.icon'),
+				title: this.plugin.t('settings.icon'),
+			},
+		});
+		const renderIcon = () => {
+			iconButton.empty();
+			setIcon(iconButton, config.icon ?? 'calendar');
+		};
+		renderIcon();
+		iconButton.addEventListener('click', () => {
+			new IconPickerModal(this.app, this.plugin, config.icon ?? 'calendar', (icon) => {
+				config.icon = icon;
+				renderIcon();
+				void this.saveView(config);
+			}).open();
+		});
 	}
 
 	private renderViewEditor(card: HTMLElement, config: CalendarViewConfig): void {
@@ -837,6 +864,7 @@ export class CoNotesSettingTab extends PluginSettingTab {
 		const localView = this.linkedLocalViews.get(config.id);
 		if (localView) {
 			localView.name = config.name;
+			localView.icon = config.icon;
 		}
 		// Persist the synced local name too; `saveSettings` also refreshes views.
 		await this.plugin.saveSettings();

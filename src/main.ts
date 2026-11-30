@@ -69,12 +69,16 @@ export default class CoNotesPlugin extends Plugin {
 		this.registerCalendarCommands();
 		this.registerNavigationCommands();
 
-		this.addRibbonIcon('calendar', this.t('main.ribbonTooltip'), () => {
-			const first = this.settings.calendarViews[0];
-			if (first) {
-				void this.openCalendarView(first.id);
-			}
-		});
+		this.addRibbonIcon(
+			this.settings.calendarViews[0]?.icon ?? 'calendar',
+			this.t('main.ribbonTooltip'),
+			() => {
+				const first = this.settings.calendarViews[0];
+				if (first) {
+					void this.openCalendarView(first.id);
+				}
+			},
+		);
 	}
 
 	onunload(): void {}
@@ -108,6 +112,7 @@ export default class CoNotesPlugin extends Plugin {
 			this.addCommand({
 				id: `open-calendar-${config.id}`,
 				name: this.t('main.openCalendarCommand', { name: config.name }),
+				icon: config.icon ?? 'calendar',
 				callback: () => {
 					void this.openCalendarView(config.id);
 				},

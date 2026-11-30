@@ -31,6 +31,8 @@ export interface CalendarViewConfig {
 	monthlySources?: NoteSource[];
 	sourceIndicatorHeight?: number;
 	dayCellMinHeight?: number;
+	/** Lucide icon shown on the view tab, ribbon, and command palette entry. */
+	icon?: string;
 	/** When set, mirror a view from a nested vault instead of storing sources locally. */
 	reference?: CalendarViewReference;
 }

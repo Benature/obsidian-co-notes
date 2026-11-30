@@ -238,3 +238,19 @@ test('rejects invalid references on import', () => {
 		assert.throws(() => parseSettingsImport(contents), undefined, contents);
 	}
 });
+
+test('round-trips per-view icons on import', () => {
+	const settings = createSettings();
+	settings.calendarViews[0].icon = 'book-open';
+
+	const imported = parseSettingsImport(JSON.stringify(settings));
+	assert.equal(imported.calendarViews[0].icon, 'book-open');
+});
+
+test('rejects a non-string view icon on import', () => {
+	const settings = {
+		...createSettings(),
+		calendarViews: [{ id: 'x', name: 'X', sources: [], icon: 42 }],
+	};
+	assert.throws(() => parseSettingsImport(JSON.stringify(settings)));
+});

@@ -89,6 +89,10 @@ function parseCalendarView(value: unknown): CalendarViewConfig {
 	copyOptionalSources(record, 'monthlySources', 'monthlySource', view);
 	copyOptionalNumber(record, 'sourceIndicatorHeight', view);
 	copyOptionalNumber(record, 'dayCellMinHeight', view);
+	if (record.icon !== undefined) {
+		if (typeof record.icon !== 'string') throw new Error('Invalid view icon');
+		view.icon = record.icon;
+	}
 	if (record.categories !== undefined) {
 		if (!Array.isArray(record.categories)) throw new Error('Invalid source categories');
 		view.categories = record.categories.map(parseNoteCategory);

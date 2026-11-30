@@ -55,7 +55,7 @@ export class CalendarView extends ItemView {
 	}
 
 	getIcon(): string {
-		return 'calendar';
+		return this.getConfig()?.icon ?? 'calendar';
 	}
 
 	async setState(state: unknown, result: ViewStateResult): Promise<void> {
